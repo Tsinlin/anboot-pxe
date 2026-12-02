@@ -4,8 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Release tag, e.g. v1.0.0
+        description: Release tag, e.g. v1.1.1
         required: true
+        type: string
+      notes:
+        description: Optional release notes for this version (multi-line allowed)
+        required: false
         type: string
 
 permissions:
@@ -18,6 +22,7 @@ concurrency:
 env:
   NDK_VERSION: 28.2.13676358
   GOMODULE_COMMIT: 8b95e45f8d3e
+  APK_PREFIX: ANBOOT-PXE
 
 jobs:
   release:
@@ -96,6 +101,7 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          TAG: ${{ inputs.tag }}
         shell: bash
         run: |
           set -euo pipefail
@@ -103,6 +109,7 @@ jobs:
           : "${KEY_ALIAS:?Missing KEY_ALIAS}"
           : "${KEY_STORE_PASSWORD:?Missing KEY_STORE_PASSWORD}"
           : "${KEY_PASSWORD:?Missing KEY_PASSWORD}"
+          version="${TAG#v}"
           umask 077
           signing_dir=$(mktemp -d "$RUNNER_TEMP/netboot-signing.XXXXXX")
           trap 'rm -rf -- "$signing_dir"' EXIT
@@ -115,19 +122,52 @@ jobs:
           apks=(app/build/outputs/apk/release/*-unsigned.apk)
           test "${#apks[@]}" -gt 0
           for apk in "${apks[@]}"; do
-            output="dist/$(basename "${apk%-unsigned.apk}").apk"
+            base=$(basename "${apk%-unsigned.apk}")
+            abi="${base#app-}"
+            abi="${abi%-release}"
+            output="dist/${APK_PREFIX}-v${version}-${abi}.apk"
             "$apksigner" sign --ks "$signing_dir/release.p12" --ks-type PKCS12 \
               --ks-key-alias "$KEY_ALIAS" --ks-pass env:KEY_STORE_PASSWORD \
               --key-pass env:KEY_PASSWORD --out "$output" "$apk"
             "$apksigner" verify --verbose "$output"
           done
 
+      - name: Compose release notes
+        env:
+          TAG: ${{ inputs.tag }}
+          NOTES: ${{ inputs.notes }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${TAG#v}"
+          {
+            echo "## \u672c\u7248\u66f4\u65b0"
+            echo
+            if [ -n "${NOTES:-}" ]; then
+              printf '%s\n' "$NOTES"
+            else
+              echo "- \u5b89\u88c5\u5305\u6587\u4ef6\u540d\u7edf\u4e00\u4e3a ${APK_PREFIX}-v${version}-<abi>.apk\u3002"
+            fi
+            echo
+            echo "## \u5b89\u88c5\u4e0e\u9a8c\u8bc1"
+            echo
+            echo "- \u4e00\u822c\u9009\u62e9 \`${APK_PREFIX}-v${version}-universal.apk\`\u3002\u786e\u5b9a Android \u8bbe\u5907\u67b6\u6784\u65f6\uff0c\u4e5f\u53ef\u9009\u62e9 arm64-v8a \u6216 armeabi-v7a \u5bf9\u5e94\u7684 APK\u3002"
+            echo "- Android \u8bbe\u5907\u9700\u5728 Root \u7ba1\u7406\u5668\u4e2d\u6388\u6743 ${APK_PREFIX}\u3002\u5bfc\u5165 ISO \u5e76\u70b9\u201c\u542f\u52a8 PXE\u201d\u540e\uff0c\u5728\u76ee\u6807\u7535\u8111\u4e0a\u9009\u62e9 UEFI IPv4 \u7f51\u7edc\u542f\u52a8\u3002"
+            echo
+            echo "## SHA-256"
+            echo
+            echo '```'
+            (cd dist && sha256sum *.apk)
+            echo '```'
+          } > dist/release-body.md
+          cat dist/release-body.md
+
       - name: Publish the release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ inputs.tag }}
-          name: ${{ inputs.tag }}
-          generate_release_notes: true
+          name: ANBOOT-PXE ${{ inputs.tag }}
+          body_path: dist/release-body.md
           fail_on_unmatched_files: true
           files: |
             dist/*.apk
