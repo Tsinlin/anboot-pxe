@@ -1,0 +1,68 @@
+name: build-apk
+
+# Fork 后一键出 APK：不需要任何签名 secrets，产物为 debug APK（可直接安装）
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Optional label appended to the artifact name, e.g. bios-v1
+        required: false
+        type: string
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NDK_VERSION: 28.2.13676358
+
+jobs:
+  apk:
+    name: Assemble debug APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core-go/go.mod
+          cache-dependency-path: core-go/go.sum
+
+      - name: Install pinned NDK
+        run: echo "y" | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$NDK_VERSION"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Warm the Go module cache
+        working-directory: core-go
+        run: go mod download
+
+      - name: Assemble debug APK
+        run: bash ./gradlew assembleDebug --stacktrace
+
+      - name: Collect APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/debug/*.apk)
+          test "${#apks[@]}" -gt 0
+          cp "${apks[@]}" dist/
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: netboot-debug-apk
+          path: dist/*.apk
+          if-no-files-found: error
