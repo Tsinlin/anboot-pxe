@@ -146,6 +146,10 @@ internal class PxeCatalog(
                     )) {
                         Files.copy(source.toPath(), File(bootWork, name).toPath())
                     }
+                    // Legacy BIOS chains the ISO's bootmgr; Windows 11 media ships UEFI-only and has none.
+                    File(installWork, "bootmgr").takeIf(File::isFile)?.let {
+                        Files.copy(it.toPath(), File(bootWork, "bootmgr").toPath())
+                    }
                     install.deleteRecursively()
                     Files.move(installWork.toPath(), install.toPath(), StandardCopyOption.ATOMIC_MOVE)
                 }
@@ -185,7 +189,7 @@ internal class PxeCatalog(
         publishText(File(root, "menu.ipxe"), buildString {
             appendLine("#!ipxe")
             appendLine(":menu")
-            appendLine("menu NetBoot ISO Library (x64 UEFI)")
+            appendLine("menu NetBoot ISO Library (${D}{platform} / ${D}{buildarch})")
             if (entries.isEmpty()) appendLine("item --gap Import an ISO in the NetBoot app.")
             for (entry in entries) appendLine("item i${entry.id} ${entry.label}  [${statuses.getValue(entry.id)}]")
             appendLine("item refresh Refresh ISO list")
@@ -222,6 +226,8 @@ internal class PxeCatalog(
 
     private fun windowsScript(id: String, donor: String?, installing: Boolean, drivers: String? = null): String = buildString {
         appendLine("#!ipxe")
+        appendLine("iseq ${D}{platform} pcbios && goto bios ||")
+        appendLine(":efi")
         appendLine("kernel ../../wimboot || exit 1")
         val bootFiles = if (installing || donor == null) "." else "../$donor"
         for (name in listOf("BCD", "boot.sdi")) {
@@ -237,7 +243,25 @@ internal class PxeCatalog(
             appendLine("initrd --name bootmgfw.efi $bootFiles/bootmgfw.efi bootmgfw.efi || exit 1")
         }
         appendLine("initrd --name boot.wim boot.wim boot.wim || exit 1")
+        appendLine("boot || exit 1")
+        appendLine(":bios")
+        appendLine("kernel ../../wimboot || exit 1")
+        appendLine("initrd --name bootmgr $bootFiles/bootmgr bootmgr || goto nobootmgr")
+        for (name in listOf("BCD", "boot.sdi")) {
+            appendLine("initrd --name $name $bootFiles/$name $name || exit 1")
+        }
+        if (installing) {
+            for ((name, source) in listOf("winpeshl.ini" to "winpeshl.ini", "netsetup.cmd" to "netsetup.cmd", "connect.cmd" to "../../connect.cmd")) {
+                appendLine("initrd --name $name $source $name || exit 1")
+            }
+            if (drivers != null) appendLine("initrd --name $DriverArchive $drivers $DriverArchive || exit 1")
+        }
+        appendLine("initrd --name boot.wim boot.wim boot.wim || exit 1")
         appendLine("boot")
+        appendLine(":nobootmgr")
+        appendLine("echo This media carries no legacy BIOS loader (Windows 11 ISO is UEFI-only).")
+        appendLine("prompt Use a Windows 10 or WinPE x86/x64 image for BIOS boot, or boot this entry in UEFI mode.")
+        appendLine("exit")
     }
 
     private fun installLaunchFiles(id: String) {

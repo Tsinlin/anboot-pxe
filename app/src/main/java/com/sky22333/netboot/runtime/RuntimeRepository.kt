@@ -415,9 +415,7 @@ class RuntimeRepository @Inject constructor(
         val script = if (password.isNotEmpty()) {
             val base = "http://$advertiseAddress:$httpPort/iso-menu"
             "#!ipxe\nisset \${netX/ip} || dhcp || goto failed\n" +
-                "iseq \${platform} efi && iseq \${buildarch} x86_64 && goto catalog ||\n" +
-                "chain $base/online.ipxe && exit || goto failed\n" +
-                ":catalog\nchain $base/menu.ipxe && exit ||\n" +
+                "chain $base/menu.ipxe && exit || goto failed\n" +
                 ":failed\nprompt NetBoot could not open the boot menu. Press any key to return.\nexit\n"
         } else {
             menuJson.takeIf { it.startsWith("#!ipxe") }.orEmpty()

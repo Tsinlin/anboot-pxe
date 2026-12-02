@@ -133,11 +133,13 @@ func PrepareISO(imagePath, bootDir, sourceDir string, progress Preparation) (str
 		}
 	}
 	loader := pick("/efi/boot/bootx64.efi")
+	// Legacy BIOS media carry a single /bootmgr instead of an EFI loader.
+	biosLoader := pick("/bootmgr")
 	bcd := pick("/efi/microsoft/boot/bcd", "/boot/bcd")
 	sdi := pick("/boot/boot.sdi", "/sources/boot.sdi")
 	wim := pick("/sources/boot.wim")
 	installing := pick("/setup.exe") != "" && pick("/sources/install.wim", "/sources/install.esd", "/sources/install.swm") != ""
-	if loader != "" && bcd != "" {
+	if (loader != "" || biosLoader != "") && bcd != "" {
 		if wim == "" && !installing {
 			var candidates []string
 			for key, actual := range files {
@@ -191,7 +193,7 @@ func PrepareISO(imagePath, bootDir, sourceDir string, progress Preparation) (str
 			kind = "fnos"
 		}
 	}
-	if loader == "" || kernel == "" || initrd == "" {
+	if (loader == "" && biosLoader == "") || kernel == "" || initrd == "" {
 		return "unsupported", nil
 	}
 	if err := copyFile(kernel, filepath.Join(bootDir, "vmlinuz")); err != nil {

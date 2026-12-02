@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pxe_catalog_hint">Import an ISO under Images. Supported ISOs appear in the x64 UEFI PXE menu.</string>
+    <string name="pxe_catalog_hint">Import an ISO under Images. Supported ISOs appear in the PXE boot menu for both UEFI and legacy BIOS clients.</string>
     <string name="pxe_catalog_preparing">Preparing installation images. Refresh the PXE menu after preparation.</string>
     <string name="pxe_show_settings">Advanced settings</string>
     <string name="pxe_hide_settings">Hide advanced settings</string>
@@ -23,7 +23,7 @@
     <string name="discard_changes">Discard changes?</string>
     <string name="discard_changes_detail">Your script has unsaved changes.</string>
     <string name="remote_file_changed">The remote image changed. Cancel and delete the partial download, then download it again.</string>
-    <string name="app_name">NetBoot-PXE</string>
+    <string name="app_name">ANBOOT-PXE</string>
     <string name="home">Home</string>
     <string name="images">Images</string>
     <string name="pxe">PXE</string>
