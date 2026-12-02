@@ -1,9 +1,10 @@
-# NetBoot-PXE
+# ANBOOT-PXE（NetBoot-PXE）
 
 简体中文 | [English](README.en.md)
 
-让已获 Root 权限的 Android 手机提供 **PXE 网络启动**或**只读 USB 启动盘**，
-并支持微软官方 Windows ISO 下载、本地镜像导入和断点续传。
+让已获 Root 权限的 Android 手机变成 **PXE 网络启动服务器**或**只读 USB 启动盘**。
+内置 **可选 ISO 菜单**，UEFI 与传统 BIOS 双固件均可引导本地镜像；
+同时支持微软官方 Windows ISO 下载、本地镜像导入和断点续传。
 
 ## 使用前提
 
@@ -17,9 +18,9 @@
 
 1. 在手机安装 APK 并授予 Root 权限，然后在「镜像」页导入 ISO。[下载 APK](https://github.com/zxmls-ai/netboot-pxe/releases/latest)
 2. 将手机和电脑接入同一局域网。在手机上点「PXE」→「启动 PXE」。家庭网络保留默认的 **ProxyDHCP**。
-3. 电脑选择 **UEFI IPv4 网络启动**，从菜单中选择镜像。镜像准备完成后，可以在电脑上选 **Refresh ISO list** 更新菜单。安装期间保持手机联网和 PXE 运行。
+3. 电脑选择 **UEFI IPv4 网络启动**（老机器选 **Legacy/BIOS 网络启动**），从菜单中选择镜像。镜像准备完成后，可以在电脑上选 **Refresh ISO list** 更新菜单。安装期间保持手机联网和 PXE 运行。
 
-本地镜像菜单面向 x64 UEFI，可识别标准 Windows 安装盘、WinPE、Ubuntu Casper、fnOS 和 Debian 安装盘布局。部分 WinPE 需要镜像库中另有一个 Windows x64 安装 ISO。首次准备 Windows 安装盘需要额外空间存放解包后的安装文件。
+本地镜像菜单在 UEFI x64 与传统 BIOS 上都会出现（菜单标题会显示当前固件类型，如 `efi / x86_64`、`pcbios / i386`），可识别标准 Windows 安装盘、WinPE、Ubuntu Casper、fnOS 和 Debian 安装盘布局。注意：Windows 11 官方 ISO 为纯 UEFI 引导，传统 BIOS 下请改用 Windows 10 ISO 或带传统引导的 WinPE。部分 WinPE 需要镜像库中另有一个 Windows x64 安装 ISO。首次准备 Windows 安装盘需要额外空间存放解包后的安装文件。
 
 「高级设置」可配置自定义 iPXE 脚本、启动文件和隔离网络的完整 DHCP。使用默认脚本时会生成本地 ISO 菜单。
 

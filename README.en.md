@@ -1,9 +1,10 @@
-# NetBoot-PXE
+# ANBOOT-PXE (NetBoot-PXE)
 
 [简体中文](README.md) | English
 
-Turn an Android phone with root permission into a **PXE boot server** or a **read-only USB boot device**.
-Download Windows ISOs from Microsoft, import local images, and pause and resume downloads.
+Turn an Android phone with root permission into a **PXE boot server** or a **read-only USB boot drive**.
+A built-in **selectable ISO menu** boots local images on both UEFI and legacy BIOS;
+Microsoft Windows ISOs can be downloaded in-app, local images imported, and downloads resumed after interruption.
 
 ## Requirements
 
@@ -15,9 +16,9 @@ Download Windows ISOs from Microsoft, import local images, and pause and resume 
 
 1. Install the APK, grant it root access, and import ISOs under Images.
 2. Connect the phone and PC to the same LAN, open PXE, and tap **Start PXE**. The default ProxyDHCP mode lets the home router assign IP addresses.
-3. Select **UEFI IPv4 network boot** on the PC, then choose an ISO. If the phone is still preparing an image, use **Refresh ISO list** once it finishes. Keep the phone connected and PXE running during installation.
+3. Select **UEFI IPv4 network boot** (or **Legacy/BIOS network boot** on older machines) on the PC, then choose an ISO. If the phone is still preparing an image, use **Refresh ISO list** once it finishes. Keep the phone connected and PXE running during installation.
 
-The local ISO menu supports x64 UEFI computers and recognizes standard Windows Setup, WinPE, Ubuntu Casper, fnOS, and Debian installer layouts. Some WinPE images require a Windows x64 Setup ISO in the library. Preparing Windows Setup requires extra storage for the extracted installation files. The menu marks unsupported layouts. Online boot entries require internet access.
+The local ISO menu appears on both UEFI x64 and legacy BIOS machines (the title shows the current firmware, e.g. `efi / x86_64` or `pcbios / i386`) and recognizes standard Windows Setup, WinPE, Ubuntu Casper, fnOS, and Debian installer layouts. Note: the official Windows 11 ISO is UEFI-only; use a Windows 10 ISO or a legacy-boot WinPE on BIOS machines. Some WinPE images require a Windows x64 Setup ISO in the library. Preparing Windows Setup requires extra storage for the extracted installation files. The menu marks unsupported layouts. Online boot entries require internet access.
 
 Open **Advanced settings** to specify a boot file, edit the iPXE script, or use full DHCP on an isolated network. Restore the default script to use the automatic ISO menu.
 
