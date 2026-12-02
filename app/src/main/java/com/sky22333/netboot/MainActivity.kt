@@ -1063,7 +1063,7 @@ private fun SettingsScreen(viewModel: MainViewModel, padding: PaddingValues) {
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(onClickLabel = openRepositoryLabel) {
-                            uriHandler.openUri("https://github.com/zxmls-ai/netboot-pxe")
+                            uriHandler.openUri("https://github.com/Tsinlin/anboot-pxe")
                         }
                         .heightIn(min = 48.dp),
                     contentAlignment = Alignment.CenterStart,
