@@ -6,6 +6,18 @@
 内置 **可选 ISO 菜单**，UEFI 与传统 BIOS 双固件均可引导本地镜像；
 同时支持微软官方 Windows ISO 下载、本地镜像导入和断点续传。
 
+## 授权与来源
+
+本项目是 [netboot-pxe](https://github.com/zxmls-ai/netboot-pxe) 的修改版，上游作者为 sky22333。
+本项目遵循 GNU General Public License 分发，完整保留仓库内的 [LICENSE](LICENSE)。
+
+相对上游的改动：
+
+- 支持 UEFI 与传统 BIOS 双固件，两种固件下均显示本地 ISO 选择菜单；
+- 应用更名为 ANBOOT-PXE；
+- `prepare_iso.go` 增加 `/bootmgr` 识别，以支持纯 BIOS 介质；
+- Windows 启动脚本区分 `efi` / `bios` 分支。
+
 ## 使用前提
 
 > 临时root工具 [GhostLock-App](https://github.com/YuKongA/ghostlock-app/blob/main/README_ZH.md) ， [DirtyFrag](https://github.com/mitschud/DirtyFrag)
@@ -47,5 +59,10 @@ Windows 安装程序可自动发现，也可通过「加载驱动」浏览 `$Win
 </div>
 
 ---
+
+## 正式发布签名
+
+正式发布的 APK 由 GitHub Actions 使用仓库 Secrets 中的 PKCS#12 密钥签名，仓库内不再包含任何私钥或密钥文件。
+已签名的安装包请从本仓库的 Releases 页面下载。
 
 开发规范见 [AGENTS.md](AGENTS.md)，第三方许可见 [NOTICES.md](NOTICES.md)。

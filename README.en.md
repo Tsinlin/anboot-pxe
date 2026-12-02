@@ -6,6 +6,18 @@ Turn an Android phone with root permission into a **PXE boot server** or a **rea
 A built-in **selectable ISO menu** boots local images on both UEFI and legacy BIOS;
 Microsoft Windows ISOs can be downloaded in-app, local images imported, and downloads resumed after interruption.
 
+## Licensing and provenance
+
+This project is a modified version of [netboot-pxe](https://github.com/zxmls-ai/netboot-pxe) by sky22333.
+It is distributed under the GNU General Public License, and the full [LICENSE](LICENSE) is retained in this repository.
+
+Changes from upstream:
+
+- The local ISO selection menu appears on both UEFI and legacy BIOS firmware;
+- The app is renamed to ANBOOT-PXE;
+- `prepare_iso.go` recognizes `/bootmgr` to support BIOS-only media;
+- The Windows boot script has separate `efi` and `bios` branches.
+
 ## Requirements
 
 - Android 8.0 or later, with permission from your root manager for this app to use `su`. The app checks existing permissions on startup; it does not install or patch root software.
@@ -57,5 +69,10 @@ The JVM target is 17, and the Gradle version is pinned by the project wrapper.
 # Requires a connected, dedicated test device
 ./gradlew connectedDebugAndroidTest
 ```
+
+## Release signing
+
+Release APKs are signed by GitHub Actions with a PKCS#12 key stored in the repository's Secrets; the repository no longer contains any private key or keystore file.
+Download the signed builds from this repository's Releases page.
 
 See [AGENTS.md](AGENTS.md) for development guidelines and testing requirements, and [NOTICES.md](NOTICES.md) for third-party sources and licenses.
