@@ -50,7 +50,7 @@ android {
         applicationId = "io.github.zxmls_ai.netboot.pxe"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
+        versionCode = 10
         versionName = netbootVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
