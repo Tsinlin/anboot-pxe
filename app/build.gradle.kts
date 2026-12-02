@@ -30,7 +30,7 @@ val netbootAbis: List<String> = providers.gradleProperty("netbootAbis")
 val emulatorAbis = listOf("x86", "x86_64")
 
 /** CI supplies the release tag. */
-val netbootVersionName: String = providers.gradleProperty("netbootVersionName").getOrElse("1.0.4")
+val netbootVersionName: String = providers.gradleProperty("netbootVersionName").getOrElse("1.2.0")
 
 /** gomobile inverts the x86 family naming: Gradle's `x86_64` is Go's `amd64`. */
 fun gomobileTargetFor(abi: String): String = when (abi) {
@@ -47,10 +47,10 @@ android {
     ndkVersion = pinnedNdkVersion
 
     defaultConfig {
-        applicationId = "io.github.zxmls_ai.netboot.pxe"
+        applicationId = "io.github.tsinlin.anboot.pxe"
         minSdk = 26
         targetSdk = 37
-        versionCode = 10
+        versionCode = 1
         versionName = netbootVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
