@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="pxe_catalog_hint">在「镜像」中导入 ISO，支持的镜像会自动出现在电脑的 x64 UEFI PXE 菜单中。</string>
+    <string name="pxe_catalog_hint">在「镜像」中导入 ISO，支持的镜像会自动出现在电脑的 PXE 启动菜单中，UEFI 与 Legacy BIOS 均可引导。</string>
     <string name="pxe_catalog_preparing">正在准备安装镜像。完成后可在电脑上刷新 PXE 菜单。</string>
     <string name="pxe_show_settings">高级设置</string>
     <string name="pxe_hide_settings">收起高级设置</string>
